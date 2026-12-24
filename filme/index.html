@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Curta 3D interativo de 42 segundos, com som. Uma folha de reclamação passa pela IA, pelo código e para diante de um carimbo: o filme só continua quando quem assiste aprova.">
 <meta name="description" content="Um curta 3D que só termina quando você aprova. A IA sugere, o código confere, uma pessoa aprova.">
 <meta property="og:title" content="Carimbo · um curta que só termina quando você aprova">
-<meta property="og:image" content="https://portfolioaibuilder.vercel.app/filme/capa.jpg">
+<meta property="og:image" content="https://carimbo-filme.vercel.app/capa.jpg">
 <meta name="theme-color" content="#f3efe5">
 <style>
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2);font-display:block}
@@ -48,17 +48,15 @@ p{margin:0;max-width:34ch;font-size:clamp(1rem,2vw,1.2rem)}
 <video id="video" controls playsinline preload="none" src="carimbo.mp4" hidden></video>
 <div class="topo"><button class="b claro" id="pausa" hidden>Pausar</button></div>
 <div class="pe" id="gate" hidden><button class="b" id="carimbar">Carimbar</button></div>
-<div class="pe" id="fim" hidden><a class="b" href="/#projetos">Ver os projetos</a><button class="b claro" id="rever">Rever</button></div>
+<div class="pe" id="fim" hidden><a class="b" href="https://portfolio-kelvin-rho.vercel.app/#projetos">Ver os projetos</a><button class="b claro" id="rever">Rever</button></div>
 <main class="capa" id="capa">
   <h1>Carimbo</h1>
   <p>Um curta de 42 segundos que só termina quando você aprova. Com som.</p>
-  <div class="linha"><button class="b" id="play" disabled>Carregando</button><a class="b claro" href="/">Voltar ao portfólio</a></div>
+  <div class="linha"><button class="b" id="play" disabled>Carregando</button><a class="b claro" href="https://portfolio-kelvin-rho.vercel.app/">Voltar ao portfólio</a></div>
 </main>
 <script type="module">
 import { DUR, ESPERA } from './tempo.js';
 const $ = id => document.getElementById(id), tela = $('tela');
-// sem o portfólio em volta (página publicada sozinha), os links apontam para o site
-if (!/vercel\.app$|^localhost$|^127\./.test(location.hostname)) for (const a of document.querySelectorAll('a')) a.href = 'https://portfolioaibuilder.vercel.app' + a.getAttribute('href');
 let filme, audio, som, fonte, de = 0, desde = 0, t = 0, extra = 0, estado = 'capa', escala = Math.min(devicePixelRatio, 2);
 
 const relogio = () => audio.currentTime - (audio.outputLatency || 0);
