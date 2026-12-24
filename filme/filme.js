@@ -98,12 +98,12 @@ export async function criarFilme(canvas) {
       if (e.boca === 'o') g.ellipse(390, 302, 17, 22, 0, 0, 7); else if (e.boca === 'riso') g.arc(390, 266, 50, .35, Math.PI - .35); else if (e.boca === 'triste') g.arc(390, 340, 42, Math.PI + .5, -.5); else { g.moveTo(364, 298); g.lineTo(416, 298); } g.stroke();
       const linhas = num === '0142' ? ['Meu carro está na oficina', 'há 40 dias e ninguém', 'dá retorno do sinistro.'] : ['Fui cobrado e não sei', 'por quê. Era isso', 'que vocês diziam?'];
       const lido = i => clamp(e.lido - i); // cada linha é lida em sequência
-      const realce = (i, x, w, c) => { g.fillStyle = c; g.fillRect(x, 408 + i * 66 - 39, w * lido(i), 52); };
-      if (num === '0142') { realce(0, 104, 118, C.aqua); realce(1, 92, 166, C.lima); realce(2, 292, 206, C.lilas); }
+      g.font = I; const realce = (i, s, c) => { const x = 44 + g.measureText(linhas[i].split(s)[0]).width; g.fillStyle = c; g.fillRect(x - 6, 408 + i * 66 - 39, (g.measureText(s).width + 12) * lido(i), 52); };
+      if (num === '0142') { realce(0, 'carro', C.aqua); realce(1, '40 dias', C.lima); realce(2, 'sinistro', C.lilas); }
       g.font = I; g.fillStyle = C.ink; linhas.forEach((s, i) => g.fillText(s, 44, 408 + i * 66));
       g.fillStyle = 'rgba(23,25,21,.16)'; g.fillRect(44, 578, W - 88, 4); g.fillStyle = C.ink;
       g.fillText('CPF', 44, 652); g.fillText('E-mail', 44, 718); g.fillText('000.000.000-00', 210, 652); g.fillText('cliente@exemplo.com', 210, 718);
-      g.fillStyle = C.ink; g.fillRect(204, 612, 330 * lido(3), 54); g.fillRect(204, 678, 446 * lido(4), 54);
+      g.fillStyle = C.ink; ['000.000.000-00', 'cliente@exemplo.com'].forEach((s, i) => g.fillRect(202, 612 + i * 66, (g.measureText(s).width + 16) * lido(3 + i), 54));
       if (e.marcas) [['Auto', C.aqua, 44, 160], ['Sinistro', C.lilas, 222, 238], [num === '0142' ? '91%' : '58%', num === '0142' ? C.lima : C.coral, 478, 150]].slice(0, e.marcas).forEach(([s, c, x, w]) => { g.fillStyle = c; g.strokeStyle = C.ink; g.lineWidth = 5; g.beginPath(); g.roundRect(x, 800, w, 82, 41); g.fill(); g.stroke(); g.fillStyle = C.ink; g.font = `37px ${F}`; g.textAlign = 'center'; g.fillText(s, x + w / 2, 855); g.textAlign = 'left'; });
       if (e.carimbo) { g.save(); g.translate(395, 640); g.rotate(-.2); g.fillStyle = 'rgba(197,243,107,.9)'; g.strokeStyle = C.verde; g.lineWidth = 17; g.beginPath(); g.roundRect(-315, -100, 630, 200, 34); g.fill(); g.stroke(); g.fillStyle = C.verde; g.font = `98px ${F}`; g.textAlign = 'center'; g.fillText('APROVADO', 0, 36); g.restore(); }
       g.strokeStyle = C.ink; g.lineWidth = 16; g.strokeRect(0, 0, W, 1020); pinta.t.needsUpdate = true;
