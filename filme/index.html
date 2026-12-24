@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carimbo · um curta de Kelvin de Souza Silva</title>
+<meta name="claude:search" content="Curta 3D interativo de 42 segundos, com som. Uma folha de reclamação passa pela IA, pelo código e para diante de um carimbo: o filme só continua quando quem assiste aprova.">
+<meta name="description" content="Um curta 3D que só termina quando você aprova. A IA sugere, o código confere, uma pessoa aprova.">
+<meta name="theme-color" content="#f3efe5">
+<style>
+@font-face{font-family:"Archivo Black";src:url(archivo-black.woff2);font-display:block}
+@font-face{font-family:Inter;src:url(inter.woff2);font-weight:400 700;font-display:swap}
+:root{--ink:#171915;--paper:#f3efe5;--card:#fffdf7;--acc:#c5f36b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:600 16px/1.5 Inter,system-ui,sans-serif}
+canvas,video{position:fixed;inset:0;width:100%;height:100%;display:block}
+video{object-fit:contain;background:var(--ink)}
+h1{font:400 clamp(3.4rem,13vw,10.5rem)/.9 "Archivo Black","Arial Black",sans-serif;letter-spacing:-.04em;margin:0}
+p{margin:0;max-width:34ch;font-size:clamp(1rem,2vw,1.2rem)}
+.capa{position:fixed;inset:0;display:grid;align-content:end;justify-items:start;gap:20px;padding:clamp(20px,5vw,64px);background:var(--acc);transition:transform .7s cubic-bezier(.7,0,.2,1),visibility 0s .7s}
+.capa.foi{transform:translateY(-100%);visibility:hidden}
+.b{font:700 1.05rem Inter,system-ui,sans-serif;min-height:52px;padding:12px 24px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.b:hover{background:var(--card);color:var(--ink)}
+.b.claro{background:var(--card);color:var(--ink)}.b.claro:hover{background:var(--ink);color:var(--paper)}
+.b:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.linha{display:flex;flex-wrap:wrap;gap:10px}
+.pe{position:fixed;inset:auto 0 0;padding:clamp(16px,3.2vh,36px) 16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.topo{position:fixed;top:16px;right:16px}
+.topo .b{min-height:44px;padding:8px 16px;font-size:.92rem}
+[hidden]{display:none!important}
+.espera canvas{cursor:pointer}
+#carimbar{font:400 1.35rem "Archivo Black","Arial Black",sans-serif;padding:14px 34px;animation:chama 1s infinite}
+@keyframes chama{0%,60%,100%{transform:none}20%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#carimbar{animation:none}.capa{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="tela" role="img" aria-label="Animação 3D: uma folha de reclamação com olhos sai de uma pilha, é lida pela IA, conferida pelo código e aprovada por um carimbo. No fim, três minutos viram trinta segundos por certificado."></canvas>
+<video id="video" controls playsinline preload="none" src="carimbo.mp4" hidden></video>
+<div class="topo"><button class="b claro" id="pausa" hidden>Pausar</button></div>
+<div class="pe" id="gate" hidden><button class="b" id="carimbar">Carimbar</button></div>
+<div class="pe" id="fim" hidden><a class="b" href="/#projetos">Ver os projetos</a><button class="b claro" id="rever">Rever</button></div>
+<main class="capa" id="capa">
+  <h1>Carimbo</h1>
+  <p>Um curta de 42 segundos que só termina quando você aprova. Com som.</p>
+  <div class="linha"><button class="b" id="play" disabled>Carregando</button><a class="b claro" href="/">Voltar ao portfólio</a></div>
+</main>
+<script type="module">
+import { DUR, ESPERA } from './tempo.js';
+const $ = id => document.getElementById(id), tela = $('tela');
+// sem o portfólio em volta (página publicada sozinha), os links apontam para o site
+if (!/vercel\.app$|^localhost$|^127\./.test(location.hostname)) for (const a of document.querySelectorAll('a')) a.href = 'https://portfolioaibuilder.vercel.app' + a.getAttribute('href');
+let filme, audio, som, fonte, de = 0, desde = 0, t = 0, extra = 0, estado = 'capa', escala = Math.min(devicePixelRatio, 2);
+
+const relogio = () => audio.currentTime - (audio.outputLatency || 0);
+function tocar(pos, laco) { // o relógio do áudio manda na imagem
+  if (fonte) fonte.stop();
+  fonte = audio.createBufferSource(); fonte.buffer = som; fonte.connect(audio.destination);
+  if (laco) { fonte.loop = true; fonte.loopStart = ESPERA - 2; fonte.loopEnd = ESPERA; }
+  fonte.start(0, laco ? ESPERA - 2 : pos); de = pos; desde = audio.currentTime;
+}
+function mudar(novo) {
+  estado = novo; document.body.classList.toggle('espera', novo === 'espera');
+  $('gate').hidden = novo !== 'espera'; $('fim').hidden = novo !== 'fim'; $('pausa').hidden = novo !== 'antes' && novo !== 'depois';
+  if (novo === 'espera') { tocar(ESPERA, true); $('carimbar').focus({ preventScroll: true }); }
+  if (novo === 'depois') { extra = relogio() - desde; tocar(ESPERA); } // a respiração da cena segue de onde estava
+}
+const comecar = async () => { await audio.resume(); $('pausa').textContent = 'Pausar'; $('capa').classList.add('foi'); extra = 0; tocar(0); mudar('antes'); };
+const carimbar = () => estado === 'espera' && mudar('depois');
+$('play').onclick = $('rever').onclick = comecar; $('carimbar').onclick = tela.onclick = carimbar;
+$('pausa').onclick = async () => { const rodando = audio.state === 'running'; await (rodando ? audio.suspend() : audio.resume()); $('pausa').textContent = rodando ? 'Continuar' : 'Pausar'; };
+let saiu = false; // só retoma sozinho se foi a troca de aba que pausou
+document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden && audio.state === 'running') { saiu = true; audio.suspend(); } else if (!document.hidden && saiu) { saiu = false; audio.resume(); } });
+
+const medir = () => filme.tamanho(innerWidth, innerHeight, escala);
+let ultimo = 0, lentos = 0;
+function volta(agora) {
+  requestAnimationFrame(volta);
+  if (estado === 'capa') return;
+  const passou = Math.max(0, relogio() - desde);
+  if (estado === 'antes') { t = Math.min(ESPERA, de + passou); if (t >= ESPERA) mudar('espera'); }
+  if (estado === 'depois') { t = Math.min(DUR, de + passou); if (t >= DUR) mudar('fim'); }
+  // aparelho lento: baixa a resolução em vez de perder o ritmo
+  if (agora - ultimo > 26 && agora - ultimo < 400) lentos++; else lentos = Math.max(0, lentos - 1); ultimo = agora;
+  if (lentos > 25 && escala > .6) { escala *= .75; lentos = 0; medir(); }
+  if (audio.state === 'running') filme.quadro(t, estado === 'espera' ? ESPERA + passou : extra + (estado === 'fim' ? de + passou : t));
+}
+try {
+  const { criarFilme } = await import('./filme.js');
+  filme = await criarFilme(tela);
+  audio = new AudioContext(); som = await audio.decodeAudioData(await (await fetch('som.mp3')).arrayBuffer());
+  medir(); filme.quadro(0); addEventListener('resize', () => { medir(); filme.quadro(t); });
+  requestAnimationFrame(volta); $('play').textContent = 'Assistir'; $('play').disabled = false;
+} catch (e) { // sem WebGL: o mesmo filme em vídeo
+  console.error(e); tela.hidden = true; $('video').hidden = false; $('play').textContent = 'Assistir em vídeo'; $('play').disabled = false;
+  $('play').onclick = () => { $('capa').classList.add('foi'); $('video').play(); };
+}
+</script>
+</body>
+</html>
