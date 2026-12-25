@@ -10,6 +10,8 @@
 <meta property="og:title" content="Carimbo · um curta que só termina quando você aprova">
 <meta property="og:image" content="https://carimbo-filme.vercel.app/capa.jpg">
 <meta name="theme-color" content="#f3efe5">
+<link rel="modulepreload" href="tempo.js"><link rel="modulepreload" href="filme.js"><link rel="modulepreload" href="three.js">
+<link rel="preload" href="letras.json" as="fetch" crossorigin><link rel="preload" href="som.mp3" as="fetch" crossorigin>
 <style>
 @font-face{font-family:"Archivo Black";src:url(archivo-black.woff2);font-display:block}
 @font-face{font-family:Inter;src:url(inter.woff2);font-weight:400 700;font-display:swap}
@@ -88,15 +90,16 @@ function volta(agora) {
   if (estado === 'antes') { t = Math.min(ESPERA, de + passou); if (t >= ESPERA) mudar('espera'); }
   if (estado === 'depois') { t = Math.min(DUR, de + passou); if (t >= DUR) mudar('fim'); }
   // aparelho lento: baixa a resolução em vez de perder o ritmo
-  if (agora - ultimo > 26 && agora - ultimo < 400) lentos++; else lentos = Math.max(0, lentos - 1); ultimo = agora;
+  if (agora - ultimo > 40 && agora - ultimo < 400) lentos++; else lentos = Math.max(0, lentos - 1); ultimo = agora;
   if (lentos > 25 && escala > .6) { escala *= .75; lentos = 0; medir(); }
   if (audio.state === 'running') filme.quadro(t, estado === 'espera' ? ESPERA + passou : extra + (estado === 'fim' ? de + passou : t));
 }
 try {
   const { criarFilme } = await import('./filme.js');
   filme = await criarFilme(tela);
+  medir(); for (const q of [3.1, 8.6, 25.1, 31.1, 0]) filme.quadro(q); // compila os shaders agora, e não na hora do carimbo
   audio = new AudioContext(); som = await audio.decodeAudioData(await (await fetch('som.mp3')).arrayBuffer());
-  medir(); filme.quadro(0); addEventListener('resize', () => { medir(); filme.quadro(t); });
+  addEventListener('resize', () => { medir(); filme.quadro(t); });
   requestAnimationFrame(volta); $('play').textContent = 'Assistir'; $('play').disabled = false;
 } catch (e) { // sem WebGL: o mesmo filme em vídeo
   console.error(e); tela.hidden = true; $('video').hidden = false; $('play').textContent = 'Assistir em vídeo'; $('play').disabled = false;

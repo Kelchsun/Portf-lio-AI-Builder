@@ -1,6 +1,6 @@
 # Portfólio AI Builder · Kelvin de Souza Silva
 
-Site: https://portfolioaibuilder.vercel.app/
+Arquivo. O endereço antigo (portfolioaibuilder.vercel.app) foi desativado; só o filme segue no ar, em https://carimbo-filme.vercel.app.
 
 ## Agentes de IA ao vivo (`/agentes`)
 
