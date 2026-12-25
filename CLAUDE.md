@@ -1,10 +1,10 @@
 # Portfólio AI Builder (arquivo)
 
-**Este repositório não publica mais o portfólio.** O projeto da Vercel que servia portfolioaibuilder.vercel.app foi apagado e o endereço responde 404. O portfólio atual é outro projeto, que não está aqui. Um merge na `main` não coloca nada no ar.
+**Este repositório não publica mais o portfólio.** O projeto da Vercel que servia portfolioaibuilder.vercel.app foi apagado e o endereço responde 404. O portfólio atual é outro projeto, que não está aqui. Um merge na `main` não coloca nada no ar, nem o filme.
 
 Se o pedido for "coloca no meu portfólio", diga isso antes de editar qualquer arquivo e pergunte onde o dono quer a mudança.
 
-O filme em `/filme` está em https://carimbo-filme.vercel.app, publicado a partir da branch `claude/nifty-archimedes-0rkcp7`. Não apague essa branch.
+O filme em `/filme` está em https://carimbo-filme.vercel.app. O projeto `carimbo-filme` da Vercel não é ligado ao Git: depois do merge na `main`, é preciso criar um deploy de produção dele (pasta raiz `filme`).
 
 Antes de mudar, leia o que se aplica: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md`.
 
