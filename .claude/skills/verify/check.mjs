@@ -39,7 +39,7 @@ globalThis.fetch = async (url, opt) => {
 };
 
 const { default: agente } = await import(pathToFileURL(join(OUVIDORIA, 'api/agente.js')));
-const PAGINAS = { '/': 'index.html', '/agentes': 'agentes/index.html', '/agentes/': 'agentes/index.html' };
+const PAGINAS = { '/': 'index.html', '/agentes': 'agentes/index.html', '/agentes/': 'agentes/index.html', '/filme': 'filme/index.html', '/filme/': 'filme/index.html' };
 const servidor = createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
   if (pathname === '/api/agente') {

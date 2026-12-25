@@ -14,8 +14,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4 # servidor dos agentes, usado pela verificação
+        with: { repository: Kelchsun/Ouvidoria-Intelligence, path: .ouvidoria }
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm i --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps --only-shell chromium
       - run: node .claude/skills/verify/check.mjs
+        env: { OUVIDORIA_DIR: .ouvidoria }
